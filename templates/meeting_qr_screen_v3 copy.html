@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meeting.title }} - 大屏签到码</title>
+  <style>
+    :root {
+      --bg-a: #f5f8ff;
+      --bg-b: #e6f0ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0d6efd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      /* 恢复页面整体浅色渐变背景 */
+      background: radial-gradient(circle at top, var(--bg-b), var(--bg-a) 42%, #fff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .brand {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .brand-logo { width: 30px; height: 30px; object-fit: contain; }
+    .brand-title { height: 22px; width: auto; object-fit: contain; }
+
+    .screen {
+      width: min(1180px, 96vw);
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.12);
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch; /* 让左右等高 */
+    }
+
+    /* === 左侧布局：上下结构 === */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden; /* 确保子元素圆角生效 */
+      background: #fff;
+    }
+
+    /* 左上：背景图（无透明、无阴影） */
+    .hero-bg {
+      flex: 1.1; /* 占比稍大，保证视觉重心 */
+      min-height: 260px;
+      background: url("{{ url_for('static', filename='images/background.png') }}") center/cover no-repeat;
+    }
+
+    /* 左下：信息与按钮区 */
+    .info-panel {
+      flex: 1;
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .title { 
+        font-size: clamp(26px, 3.2vw, 46px); 
+        margin: 0 0 6px; 
+        line-height: 1.2;
+    }
+    .meta { 
+        color: var(--muted); 
+        font-size: clamp(16px, 1.4vw, 20px); 
+        margin-bottom: 16px; 
+        font-weight: 500;
+    }
+    .tip {
+        font-size: clamp(19px, 2vw, 28px);
+        line-height: 1.5;
+        background: #f0f5ff;
+        border-radius: 12px;
+        padding: 16px;
+        color: var(--accent);
+        font-weight: bold;
+    }
+    .note {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: clamp(13px, 1.1vw, 16px);
+        padding-left: 4px;
+    }
+    .actions { 
+        margin-top: 20px; 
+        display: flex; 
+        gap: 10px; 
+        flex-wrap: wrap; 
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0b5ed7; transform: translateY(-1px); }
+    .btn-light { background: #eef2f7; color: #1e293b; }
+    .btn-light:hover { background: #e2e8f0; }
+
+    /* === 右侧：二维码 === */
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fbff;
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+    }
+    .qr {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1/1;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      object-fit: contain;
+    }
+    .qr-sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+      .screen { 
+          grid-template-columns: 1fr; 
+          width: min(760px, 96vw); 
+          padding: 20px;
+          gap: 20px;
+      }
+      .left-col { flex-direction: column; }
+      .hero-bg { min-height: 180px; flex: none; }
+      .info-panel { padding: 20px; }
+      .qr { max-width: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand">
+    <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="logo">
+    <img class="brand-title" src="{{ url_for('static', filename='images/logo-title.png') }}" alt="title">
+  </div>
+  
+  <div class="screen">
+    <!-- 左侧列 -->
+    <div class="left-col">
+      <div class="hero-bg"></div>
+      <div class="info-panel">
+        <h1 class="title">{{ meeting.title }}</h1>
+        <div class="meta">{{ meeting.start_at }}{% if meeting.location %} · {{ meeting.location }}{% endif %}</div>
+        <div class="tip">请扫码签到，转发截图无法完成签到。</div>
+        <div class="note">请尽量在扫码后快速提交签到信息。</div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="document.documentElement.requestFullscreen?.()">全屏显示</button>
+          <a class="btn btn-light" href="{{ checkin_url }}" target="_blank">打开当前签名链接</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧列 -->
+    <div class="qr-wrap">
+      <img id="dynamicQr" class="qr" src="{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}" alt="动态签到二维码">
+      <div class="qr-sub">动态签名二维码（过期自动失效）</div>
+    </div>
+  </div>
+
+  <script>
+    const dynamicQr = document.getElementById("dynamicQr");
+    const refreshMs = Math.max(5000, Number({{ dynamic_qr_interval }}) * 1000);
+    setInterval(() => {
+      dynamicQr.src = "{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}?ts=" + Date.now();
+    }, refreshMs);
+  </script>
+  {% if request.args.get('autorefresh') == '1' %}
+  <script>
+    setTimeout(() => location.reload(), 60000);
+  </script>
+  {% endif %}
+</body>
+</html>

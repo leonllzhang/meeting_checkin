@@ -1,0 +1,134 @@
+{% extends "base_v2.html" %}
+{% block title %}会议管理{% endblock %}
+{% block content %}
+<div class="row g-3 g-md-4">
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">创建会议</h5>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">会议名称</label>
+            <input type="text" class="form-control" name="title" required placeholder="例如：呼吸科病例讨论会">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">开始时间</label>
+            <input type="datetime-local" class="form-control" name="start_at" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">会议地点（可选）</label>
+            <input type="text" class="form-control" name="location" placeholder="例如：门诊楼 5F 会议室">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">提前多少分钟开放签到</label>
+            <input type="number" class="form-control" name="checkin_open_minutes" min="0" max="120" value="30" required>
+            <div class="form-text">可签到开始时间 = 会议开始时间 - 此分钟数</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">会议时长（分钟）</label>
+            <input type="number" class="form-control" name="duration_minutes" min="10" max="1440" value="{{ default_duration_minutes }}" required>
+            <div class="form-text">可签到结束时间 = 会议开始时间 + 会议时长</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">创建并生成二维码</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">会议列表</h5>
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-active" type="button" role="tab">
+              未过期会议（{{ active_meetings|length }}）
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-expired" type="button" role="tab">
+              已过期会议（{{ expired_meetings|length }}）
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content pt-3">
+          <div class="tab-pane fade show active" id="tab-active" role="tabpanel">
+            {% if active_meetings %}
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>会议</th>
+                      <th>签到窗口</th>
+                      <th>二维码</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for m in active_meetings %}
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">{{ m.title }}</div>
+                          <div class="text-muted small">{{ m.location or "未填写地点" }}</div>
+                        </td>
+                        <td>
+                          <div class="small">开始：{{ m.open_at_text }}</div>
+                          <div class="small">结束：{{ m.end_at_text }}</div>
+                          <div class="small text-muted">会议开始：{{ m.start_at }} / 时长：{{ m.duration_minutes }} 分钟</div>
+                        </td>
+                        <td>
+                          <img class="qr-preview" src="{{ url_for('meeting_qr', meeting_id=m.id) }}" alt="QR">
+                          <div class="mt-2 d-flex gap-2 flex-wrap">
+                            <a class="btn btn-sm btn-primary" href="{{ url_for('meeting_qr_screen', meeting_id=m.id) }}" target="_blank">打开大屏签到码</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('meeting_qr_screen', meeting_id=m.id) }}?autorefresh=1" target="_blank">大屏自动刷新</a>
+                            <a class="btn btn-sm btn-outline-warning" href="{{ url_for('checkin_debug', token=m.qr_token, _external=True) }}" target="_blank">调试签到链接</a>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="text-muted">当前没有未过期会议。</div>
+            {% endif %}
+          </div>
+
+          <div class="tab-pane fade" id="tab-expired" role="tabpanel">
+            {% if expired_meetings %}
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>会议</th>
+                      <th>签到窗口</th>
+                      <th>状态</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for m in expired_meetings %}
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">{{ m.title }}</div>
+                          <div class="text-muted small">{{ m.location or "未填写地点" }}</div>
+                        </td>
+                        <td>
+                          <div class="small">开始：{{ m.open_at_text }}</div>
+                          <div class="small">结束：{{ m.end_at_text }}</div>
+                        </td>
+                        <td><span class="badge text-bg-secondary">已过期</span></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="text-muted">暂无已过期会议。</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+body {
+  background: linear-gradient(180deg, #f5f8ff 0%, #f7f9fc 100%);
+}
+
+.qr-preview {
+  width: 96px;
+  height: 96px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  padding: 4px;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.brand-title {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+}
+
+.checkin-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #dfeaff, #f5f8ff 45%, #ffffff 100%);
+}
+
+.checkin-card {
+  max-width: 460px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e6ebf5;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 14px 38px rgba(11, 20, 40, 0.08);
+}
+
+@media (max-width: 576px) {
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-title {
+    height: 22px;
+  }
+
+  .checkin-card {
+    border-radius: 14px;
+    padding: 18px;
+  }
+}

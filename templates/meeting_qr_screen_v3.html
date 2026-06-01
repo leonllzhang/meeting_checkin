@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meeting.title }} - 大屏签到码</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --card: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "SimHei", sans-serif;
+      color: var(--text);
+      /* 使用用户上传的背景图 */
+      background: url("{{ url_for('static', filename='images/bg.jpg') }}") center/cover no-repeat fixed;
+      /* background: url("{{ url_for('static', filename='images/bggreen.png') }}") center/cover no-repeat fixed; */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+    
+    /* 蓝色遮罩层，让背景更统一 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(30, 58, 138, 0.3);
+      z-index: -1;
+    }
+
+    /* 顶部Logo区域 */
+    .top-logo {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      text-align: center;
+    }
+    .top-logo img {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+    }
+
+    /* 主容器 */
+    .meeting-board {
+      width: min(1400px, 98vw);
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-top: 120px;
+      margin-bottom: 80px;
+    }
+
+    /* 中间内容区 */
+    .main-content {
+      padding: 50px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      min-height: 450px;
+    }
+    
+    .meeting-info { 
+      flex: 1; 
+    }
+    
+    .meeting-title {
+      font-size: clamp(32px, 4.5vw, 56px);
+      color: var(--primary);
+      font-weight: 800;
+      margin: 0 0 20px;
+      line-height: 1.3;
+      letter-spacing: 2px;
+    }
+    
+    .meeting-meta {
+      font-size: clamp(18px, 2vw, 26px);
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+    
+    .checkin-tip {
+      font-size: clamp(20px, 2.2vw, 28px);
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border-left: 5px solid var(--primary-light);
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    
+    .note {
+      color: var(--muted);
+      font-size: clamp(14px, 1.2vw, 16px);
+      margin-bottom: 20px;
+    }
+    
+    .actions { 
+      display: flex; 
+      gap: 12px; 
+      flex-wrap: wrap; 
+    }
+    
+    .btn {
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px;
+      border: 0; 
+      border-radius: 10px; 
+      padding: 12px 20px;
+      text-decoration: none; 
+      cursor: pointer; 
+      font-size: 15px; 
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary { 
+      background: var(--primary); 
+      color: #fff; 
+    }
+    
+    .btn-primary:hover { 
+      background: #1e3a8a; 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.3); 
+    }
+    
+    .btn-light { 
+      background: #f1f5f9; 
+      color: #334155; 
+    }
+    
+    .btn-light:hover { 
+      background: #e2e8f0; 
+    }
+
+    /* 二维码区域 */
+    .qr-section { 
+      flex-shrink: 0; 
+      text-align: center; 
+    }
+    
+    .qr-frame {
+      background: #fff; 
+      border: 4px solid var(--primary-light); 
+      border-radius: 20px;
+      padding: 20px; 
+      box-shadow: 0 12px 40px rgba(30, 64, 175, 0.2);
+    }
+    
+    .qr { 
+      width: 300px; 
+      height: 300px; 
+      display: block;
+      object-fit: contain;
+    }
+    
+    .qr-label { 
+      margin-top: 12px; 
+      font-size: 16px; 
+      color: var(--primary); 
+      font-weight: 600; 
+    }
+    
+    .qr-status {
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      margin-top: 8px;
+      font-size: 13px; 
+      color: #10b981; 
+      font-weight: 600;
+    }
+    
+    .qr-status::before {
+      content: ""; 
+      width: 8px; 
+      height: 8px; 
+      background: #10b981;
+      border-radius: 50%; 
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse { 
+      0%, 100% { opacity: 1; } 
+      50% { opacity: 0.4; } 
+    }
+
+    /* 底部院训 */
+    .footer-motto {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 100;
+    }
+    
+    .motto-text {
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.95);
+      letter-spacing: 16px;
+      font-weight: 500;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    
+    .motto-divider {
+      display: inline-block;
+      width: 60px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.8);
+      vertical-align: middle;
+      margin: 0 20px;
+    }
+
+    /* 品牌角标 */
+    .brand-corner {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 8px 12px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    
+    .brand-corner img { 
+      height: 24px; 
+      object-fit: contain; 
+    }
+
+    /* 响应式 */
+    @media (max-width: 900px) {
+      .main-content { 
+        flex-direction: column; 
+        padding: 30px 24px; 
+        gap: 30px; 
+      }
+      .qr { 
+        width: 240px; 
+        height: 240px; 
+      }
+      .meeting-board {
+        margin-top: 140px;
+        margin-bottom: 100px;
+      }
+      .motto-text {
+        font-size: 14px;
+        letter-spacing: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部Logo -->
+  <div class="top-logo">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="医院 Logo">
+  </div>
+
+  <!-- 品牌角标 -->
+  <!-- <div class="brand-corner">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo">
+  </div> -->
+
+  <!-- 主面板 -->
+  <div class="meeting-board">
+    <div class="main-content">
+      <div class="meeting-info">
+        <h1 class="meeting-title">{{ meeting.title }}</h1>
+        
+        <!-- 时间显示 -->
+        <div class="meeting-meta">
+          <span id="main-time">{{ meeting.start_at }}</span>
+          {% if meeting.location %} · {{ meeting.location }}{% endif %}
+        </div>
+        
+        <div class="checkin-tip">请扫码签到，转发截图无法完成签到</div>
+        <div class="note">请尽量在扫码后快速提交签到信息</div>
+        
+        <div class="actions">
+          <button class="btn btn-primary" onclick="document.documentElement.requestFullscreen?.()">
+            ⛶ 全屏显示
+          </button>
+          <a class="btn btn-light" href="{{ checkin_url }}" target="_blank">
+            🔗 打开签名链接
+          </a>
+        </div>
+      </div>
+      
+      <!-- 二维码区域 -->
+      <div class="qr-section">
+        <div class="qr-frame">
+          <img id="dynamicQr" class="qr" src="{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}" alt="动态签到二维码">
+        </div>
+        <div class="qr-label">动态签到二维码</div>
+        <div class="qr-status">实时有效 · 过期自动刷新</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部院训 -->
+  <div class="footer-motto">
+    <span class="motto-divider"></span>
+    <span class="motto-text">公 严 勤 和</span>
+    <span class="motto-divider"></span>
+  </div>
+
+  <!-- 时间格式化脚本 -->
+  <script>
+    function formatDateString(str) {
+      if (!str) return "";
+      const match = str.match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+      if (match) {
+        return `${match[1]}年${match[2]}月${match[3]}日 ${match[4]}`;
+      }
+      return str;
+    }
+
+    // 格式化中间的时间
+    const mainTimeEl = document.getElementById("main-time");
+    if (mainTimeEl) {
+      mainTimeEl.textContent = formatDateString(mainTimeEl.textContent);
+    }
+
+    // 二维码刷新
+    const dynamicQr = document.getElementById("dynamicQr");
+    const refreshMs = Math.max(5000, Number({{ dynamic_qr_interval }}) * 1000);
+    setInterval(() => {
+      dynamicQr.src = "{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}?ts=" + Date.now();
+    }, refreshMs);
+  </script>
+  
+  {% if request.args.get('autorefresh') == '1' %}
+  <script>
+    setTimeout(() => location.reload(), 60000);
+  </script>
+  {% endif %}
+</body>
+</html>

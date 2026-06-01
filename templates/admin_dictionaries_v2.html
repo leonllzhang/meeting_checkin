@@ -1,0 +1,109 @@
+{% extends "base_v2.html" %}
+{% block title %}字典管理{% endblock %}
+{% block content %}
+<div class="row g-3 g-md-4">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3">科室列表管理</h5>
+        <form method="post" action="{{ url_for('add_department') }}" class="row g-2 mb-3">
+          <div class="col-12 col-md-8">
+            <input class="form-control" name="name" placeholder="新增科室名称" required>
+          </div>
+          <div class="col-12 col-md-auto">
+            <button class="btn btn-primary w-100">新增科室</button>
+          </div>
+        </form>
+        <form method="post" action="{{ url_for('batch_departments') }}" class="mb-3">
+          <label class="form-label small text-muted">批量导入（每行一个科室）</label>
+          <textarea class="form-control mb-2" name="names" rows="4" placeholder="例如：&#10;神经外科&#10;皮肤科"></textarea>
+          <button class="btn btn-outline-primary btn-sm">批量导入科室</button>
+        </form>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>科室</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dep in departments %}
+                <tr>
+                  <td>
+                    <form method="post" action="{{ url_for('update_department', department_id=dep.id) }}" class="d-flex gap-2">
+                      <input class="form-control form-control-sm" name="name" value="{{ dep.name }}" required>
+                      <button class="btn btn-sm btn-outline-primary">保存</button>
+                    </form>
+                  </td>
+                  <td>{% if dep.is_active %}<span class="badge text-bg-success">启用</span>{% else %}<span class="badge text-bg-secondary">停用</span>{% endif %}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('toggle_department', department_id=dep.id) }}">
+                      <button class="btn btn-sm {% if dep.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                        {% if dep.is_active %}停用{% else %}启用{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3">类别列表管理</h5>
+        <form method="post" action="{{ url_for('add_category') }}" class="row g-2 mb-3">
+          <div class="col-12 col-md-8">
+            <input class="form-control" name="name" placeholder="新增类别名称" required>
+          </div>
+          <div class="col-12 col-md-auto">
+            <button class="btn btn-primary w-100">新增类别</button>
+          </div>
+        </form>
+        <form method="post" action="{{ url_for('batch_categories') }}" class="mb-3">
+          <label class="form-label small text-muted">批量导入（每行一个类别）</label>
+          <textarea class="form-control mb-2" name="names" rows="4" placeholder="例如：&#10;轮转主治医师&#10;住院医师&#10;其他人员"></textarea>
+          <button class="btn btn-outline-primary btn-sm">批量导入类别</button>
+        </form>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>类别</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat in categories %}
+                <tr>
+                  <td>
+                    <form method="post" action="{{ url_for('update_category', category_id=cat.id) }}" class="d-flex gap-2">
+                      <input class="form-control form-control-sm" name="name" value="{{ cat.name }}" required>
+                      <button class="btn btn-sm btn-outline-primary">保存</button>
+                    </form>
+                  </td>
+                  <td>{% if cat.is_active %}<span class="badge text-bg-success">启用</span>{% else %}<span class="badge text-bg-secondary">停用</span>{% endif %}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('toggle_category', category_id=cat.id) }}">
+                      <button class="btn btn-sm {% if cat.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                        {% if cat.is_active %}停用{% else %}启用{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

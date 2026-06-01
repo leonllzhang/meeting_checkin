@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}会议管理{% endblock %}
+{% block content %}
+<div class="row g-3 g-md-4">
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">创建会议</h5>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">会议名称</label>
+            <input type="text" class="form-control" name="title" required placeholder="例如：呼吸科病例讨论会">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">开始时间</label>
+            <input type="datetime-local" class="form-control" name="start_at" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">地点（可选）</label>
+            <input type="text" class="form-control" name="location" placeholder="例如：门诊楼 5F 会议室">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">创建并生成二维码</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">会议列表</h5>
+        {% if meetings %}
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>会议</th>
+                  <th>时间</th>
+                  <th>二维码</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in meetings %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ m.title }}</div>
+                      <div class="text-muted small">{{ m.location or "未填写地点" }}</div>
+                    </td>
+                    <td>{{ m.start_at }}</td>
+                    <td>
+                      <img class="qr-preview" src="{{ url_for('meeting_qr', meeting_id=m.id) }}" alt="QR">
+                      <div class="mt-1">
+                        <a class="small" href="{{ url_for('checkin', token=m.qr_token, _external=True) }}" target="_blank">打开签到链接</a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-muted">暂无会议，请先创建一场会议。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

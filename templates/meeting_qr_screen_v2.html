@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meeting.title }} - 大屏签到码</title>
+  <style>
+    :root {
+      --bg-a: #f5f8ff;
+      --bg-b: #e6f0ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0d6efd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg-b), var(--bg-a) 42%, #fff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .screen {
+      width: min(1420px, 98vw);
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.12);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .title { font-size: clamp(26px, 3.2vw, 48px); margin: 0 0 8px; }
+    .meta { color: var(--muted); font-size: clamp(16px, 1.4vw, 22px); margin-bottom: 12px; }
+    .tip {
+      font-size: clamp(20px, 2.2vw, 32px);
+      line-height: 1.4;
+      margin-top: 8px;
+      background: #eef4ff;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .qr-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: #f8fbff;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #dce8ff;
+    }
+    .qr-title {
+      font-size: clamp(18px, 1.8vw, 30px);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .qr {
+      width: min(52vh, 450px);
+      height: min(52vh, 450px);
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .qr-sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    .footer {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-light { background: #eef2f7; color: #1e293b; }
+    @media (max-width: 900px) {
+      .screen { width: min(760px, 96vw); }
+      .qr-area { grid-template-columns: 1fr; }
+      .qr { width: min(72vw, 420px); height: min(72vw, 420px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div>
+      <h1 class="title">{{ meeting.title }}</h1>
+      <div class="meta">{{ meeting.start_at }}{% if meeting.location %} · {{ meeting.location }}{% endif %}</div>
+      <div class="tip">先扫左侧二维码完成登记，再扫右侧动态二维码确认签到。右侧每 {{ dynamic_qr_interval }} 秒刷新一次。</div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="document.documentElement.requestFullscreen?.()">全屏显示</button>
+        <a class="btn btn-light" href="{{ checkin_url }}" target="_blank">打开签到链接</a>
+      </div>
+      <div class="footer">{{ checkin_url }}</div>
+    </div>
+    <div class="qr-area">
+      <div class="qr-wrap">
+        <div class="qr-title">第一步：登记</div>
+        <img class="qr" src="{{ url_for('entry_qr_image', token=meeting.qr_token) }}" alt="第一步签到二维码">
+        <div class="qr-sub">扫码后填写姓名和工号</div>
+      </div>
+      <div class="qr-wrap">
+        <div class="qr-title">第二步：动态确认</div>
+        <img id="dynamicQr" class="qr" src="{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}" alt="第二步动态确认二维码">
+        <div class="qr-sub">请在登记后立即扫码确认</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dynamicQr = document.getElementById("dynamicQr");
+    const refreshMs = Math.max(5000, Number({{ dynamic_qr_interval }}) * 1000);
+    setInterval(() => {
+      dynamicQr.src = "{{ url_for('dynamic_qr_image', token=meeting.qr_token) }}?ts=" + Date.now();
+    }, refreshMs);
+  </script>
+  {% if request.args.get('autorefresh') == '1' %}
+  <script>
+    setTimeout(() => location.reload(), 60000);
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base_v2.html" %}
+{% block title %}导出日志{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="mb-3">Excel 导出审计日志（最近 200 条）</h5>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>管理员</th>
+            <th>筛选关键字</th>
+            <th>导出行数</th>
+            <th>导出时间</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if logs %}
+            {% for log in logs %}
+              <tr>
+                <td>{{ log.id }}</td>
+                <td>{{ log.admin_username }}</td>
+                <td>{{ log.query_keyword or "-" }}</td>
+                <td>{{ log.row_count }}</td>
+                <td>{{ log.exported_at }}</td>
+                <td>{{ log.ip_address or "-" }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">暂无导出记录</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

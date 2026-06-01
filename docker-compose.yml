@@ -1,0 +1,13 @@
+services:
+  meeting_checkin:
+    build: .
+    container_name: meeting_checkin
+    restart: always
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data:/data
