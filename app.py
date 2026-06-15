@@ -83,8 +83,11 @@ DEFAULT_DEPARTMENTS = [
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
+        g.db = sqlite3.connect(DB_PATH, timeout=20)
         g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA journal_mode=WAL")
+        g.db.execute("PRAGMA busy_timeout=20000")
+        g.db.execute("PRAGMA synchronous=NORMAL")
     return g.db
 
 
@@ -96,7 +99,10 @@ def close_db(_=None):
 
 
 def init_db():
-    db = sqlite3.connect(DB_PATH)
+    db = sqlite3.connect(DB_PATH, timeout=20)
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("PRAGMA busy_timeout=20000")
+    db.execute("PRAGMA synchronous=NORMAL")
     cur = db.cursor()
     cur.executescript(
         """

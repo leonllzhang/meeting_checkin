@@ -60,6 +60,7 @@ docker compose down
 
 - Do **not** use `python app.py` for production long-running service.
 - Docker image runs with `gunicorn`:
-  `gunicorn -w 2 -k gthread --threads 4 -b 0.0.0.0:5000 app:app`
+  `gunicorn -w 1 -k gthread --threads 8 -b 0.0.0.0:5000 app:app`
+  > Single worker (`-w 1`) is intentional — SQLite does not support concurrent writes from multiple processes. WAL mode + busy_timeout in the app handles thread-level concurrency safely.
 - Put Nginx/Caddy in front for HTTPS and domain routing.
 - Back up `./data/meeting_checkin.db` regularly.
